@@ -21,18 +21,30 @@ When you choose a custom size **and** the Envelope Feeder, it:
 
 Other trays and standard sizes request the same pages as HP's original PPD.
 
-## Status
+## Supported printers
 
-Custom-size envelopes print correctly from the envelope feeder on a LaserJet 4350,
-using macOS. Other models have not been tested.
+| Printer | PPD | Status |
+|---|---|---|
+| LaserJet 4350 | `hp-laserjet_4350-ps.ppd` | **Tested:** custom envelopes print correctly from macOS |
+| LaserJet 4240 | `hp-laserjet_4240-ps.ppd` | Not tested on a printer; uses the same firmware file as the 4350 |
+| LaserJet 4250 | `hp-laserjet_4250-ps.ppd` | Not tested on a printer; uses the same firmware file as the 4350 |
+| LaserJet 4200 | `hp-laserjet_4200-ps.ppd` | Not tested on a printer; different firmware, assumed to behave the same |
+| LaserJet 4300 | `hp-laserjet_4300-ps.ppd` | Not tested on a printer; different firmware, assumed to behave the same |
+
+The change is the same in every file, and all of them produce the same page setup as
+the tested 4350 version. If you try one of the untested models, please open an issue
+to say whether it worked.
 
 ## Install (macOS)
 
-Replace the address with your printer's:
+Use the PPD for your model and replace the address with your printer's:
 
 ```bash
-lpadmin -p LJ4350_Envelope -E -v socket://PRINTER_ADDRESS/ -P hp-laserjet_4350-ps.ppd -o HPOption_Envelope_Feeder=True
+lpadmin -p LaserJet_Envelope -E -v socket://PRINTER_ADDRESS/ -P hp-laserjet_4350-ps.ppd -o HPOption_Envelope_Feeder=True
 ```
+
+For the **4200 and 4300**, the feeder option has a different name. Use
+`-o HPOption_EnvFeeder=True` instead of `-o HPOption_Envelope_Feeder=True`.
 
 Then set any other installed options (extra trays, duplexer, stapler) in
 System Settings > Printers & Scanners. macOS warns that printer drivers are
@@ -59,9 +71,10 @@ to Bottom.
 
 ## Source and license
 
-Based on `prnt/ps/hp-laserjet_4350-ps.ppd` from
+Based on the `prnt/ps/hp-laserjet_*-ps.ppd` files from
 [HPLIP](https://developers.hp.com/hp-linux-imaging-and-printing) 3.26.10.
-[PROVENANCE.md](PROVENANCE.md) records where the original came from. It was committed
-unmodified first, so `git log -p hp-laserjet_4350-ps.ppd` shows every change.
+[PROVENANCE.md](PROVENANCE.md) records where the originals came from. Each was
+committed unmodified first, so `git log -p hp-laserjet_4350-ps.ppd`, for example,
+shows every change to that file.
 
 MIT license; see [LICENSE](LICENSE).

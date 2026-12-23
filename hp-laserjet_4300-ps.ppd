@@ -33,6 +33,12 @@
 *% PPD for hp LaserJet 4300
 *% For Macintosh only
 *% =========================================
+*% UNOFFICIAL MODIFIED VERSION, December 2026. Not made or endorsed by HP.
+*% Based on prnt/ps/hp-laserjet_4300-ps.ppd from HPLIP 3.26.10.
+*% Change: custom page sizes can be printed from the envelope feeder.
+*% Changed parts: NickName, *NonUIConstraints for CustomPageSize and
+*% EnvelopeFeeder, *CustomPageSize, *LJEnvLead (new), *InputSlot EnvelopeFeeder.
+*% =========================================
 
 *% ===================================
 *% Product / PPD Version  Information
@@ -55,7 +61,7 @@
 *ModelName: "HP LaserJet 4300 Series"
 *ShortNickName: "HP LaserJet 4300 Series"
 *1284DeviceID: "MFG:Hewlett-Packard;MDL:hp laserjet 4300;"
-*NickName: "HP LaserJet 4300 Series Postscript (recommended)"
+*NickName:  "HP LaserJet 4300 (unofficial envelope feeder fix)"
 *PSVersion: "(3010.107) 0"
 *Manufacturer: "HP"
 
@@ -1067,15 +1073,13 @@ save
 *UIConstraints: *Duplex DuplexTumble *MediaType Labels
 *UIConstraints: *Duplex DuplexTumble *MediaType Bond
 
-*% Cannot duplex or Staple custom page sizes or feed from envelope tray
+*% Cannot duplex or Staple custom page sizes
 *%=====================================================================
 *NonUIConstraints: *CustomPageSize True *Duplex DuplexNoTumble
 *NonUIConstraints: *CustomPageSize True *Duplex DuplexTumble
-*NonUIConstraints: *CustomPageSize True *InputSlot EnvelopeFeeder
 *NonUIConstraints: *CustomPageSize True *OutputBin UStapler
 *NonUIConstraints: *Duplex DuplexNoTumble *CustomPageSize True
 *NonUIConstraints: *Duplex DuplexTumble *CustomPageSize True
-*NonUIConstraints: *InputSlot EnvelopeFeeder *CustomPageSize True
 *NonUIConstraints: *OutputBin UStapler *CustomPageSize True
 
 *% Don't allow paper sizes, envelopes, transparencies, Bond or labels in Stapler(Stacker)
@@ -3299,10 +3303,32 @@ save
 *MaxMediaHeight: "1008"
 *HWMargins: 16 16 16 16
 *%CustomPageRegion True: ""
+*% Custom size + Envelope Feeder: declare a supported envelope to the printer,
+*% then shift the origin so the custom page lands on the real envelope.
+*% LJFrames (set in *InputSlot EnvelopeFeeder) lists the envelopes to declare.
 *CustomPageSize True: "
   pop pop pop
+  false userdict /LJFrames known {
+    userdict /LJFrames get {
+      aload pop
+      4 index 2 index le 4 index 2 index le and
+      { 3 -1 roll pop true exit } { pop pop } ifelse
+    } forall
+  } if
+  {
+    10 dict begin
+    /H exch def /W exch def /h exch def /w exch def
+    /lead userdict /LJLead known { userdict /LJLead get } { 0 } ifelse def
+    /dx W w sub 2 div def
+    /dy H h sub lead 0 eq { } { lead 1 eq { pop 0 } { 2 div } ifelse } ifelse def
+    <</DeferredMediaSelection true /PageSize [ W H ] /ImagingBBox null
+      /MediaClass (Envelope)
+      /BeginPage [ /pop cvx dx dy /translate cvx 0 0 w h /rectclip cvx ] cvx >>
+    end setpagedevice
+  } {
   <</DeferredMediaSelection true /PageSize [ 7 -2 roll ] /ImagingBBox null /MediaClass null >>
   setpagedevice
+  } ifelse
 	"
 *End
 
@@ -3318,6 +3344,70 @@ save
 *% ======================================
 *% Media Handling Features (Paper Sources)
 *% ======================================
+*OpenUI *LJEnvLead/Custom Envelope Position: PickOne
+*OrderDependency: 22 AnySetup *LJEnvLead
+*DefaultLJEnvLead: Top
+*da.Translation LJEnvLead/Custom Envelope Position: ""
+*de.Translation LJEnvLead/Custom Envelope Position: ""
+*es.Translation LJEnvLead/Custom Envelope Position: ""
+*fi.Translation LJEnvLead/Custom Envelope Position: ""
+*fr.Translation LJEnvLead/Custom Envelope Position: ""
+*it.Translation LJEnvLead/Custom Envelope Position: ""
+*ja.Translation LJEnvLead/Custom Envelope Position: ""
+*ko.Translation LJEnvLead/Custom Envelope Position: ""
+*nl.Translation LJEnvLead/Custom Envelope Position: ""
+*nb.Translation LJEnvLead/Custom Envelope Position: ""
+*pt.Translation LJEnvLead/Custom Envelope Position: ""
+*sv.Translation LJEnvLead/Custom Envelope Position: ""
+*zh_CN.Translation LJEnvLead/Custom Envelope Position: ""
+*zh_TW.Translation LJEnvLead/Custom Envelope Position: ""
+*LJEnvLead Top/Top edge feeds first: "userdict /LJLead 0 put"
+*da.LJEnvLead Top/Top edge feeds first: ""
+*de.LJEnvLead Top/Top edge feeds first: ""
+*es.LJEnvLead Top/Top edge feeds first: ""
+*fi.LJEnvLead Top/Top edge feeds first: ""
+*fr.LJEnvLead Top/Top edge feeds first: ""
+*it.LJEnvLead Top/Top edge feeds first: ""
+*ja.LJEnvLead Top/Top edge feeds first: ""
+*ko.LJEnvLead Top/Top edge feeds first: ""
+*nl.LJEnvLead Top/Top edge feeds first: ""
+*nb.LJEnvLead Top/Top edge feeds first: ""
+*pt.LJEnvLead Top/Top edge feeds first: ""
+*sv.LJEnvLead Top/Top edge feeds first: ""
+*zh_CN.LJEnvLead Top/Top edge feeds first: ""
+*zh_TW.LJEnvLead Top/Top edge feeds first: ""
+*LJEnvLead Bottom/Bottom edge feeds first: "userdict /LJLead 1 put"
+*da.LJEnvLead Bottom/Bottom edge feeds first: ""
+*de.LJEnvLead Bottom/Bottom edge feeds first: ""
+*es.LJEnvLead Bottom/Bottom edge feeds first: ""
+*fi.LJEnvLead Bottom/Bottom edge feeds first: ""
+*fr.LJEnvLead Bottom/Bottom edge feeds first: ""
+*it.LJEnvLead Bottom/Bottom edge feeds first: ""
+*ja.LJEnvLead Bottom/Bottom edge feeds first: ""
+*ko.LJEnvLead Bottom/Bottom edge feeds first: ""
+*nl.LJEnvLead Bottom/Bottom edge feeds first: ""
+*nb.LJEnvLead Bottom/Bottom edge feeds first: ""
+*pt.LJEnvLead Bottom/Bottom edge feeds first: ""
+*sv.LJEnvLead Bottom/Bottom edge feeds first: ""
+*zh_CN.LJEnvLead Bottom/Bottom edge feeds first: ""
+*zh_TW.LJEnvLead Bottom/Bottom edge feeds first: ""
+*LJEnvLead Center/Centered lengthwise: "userdict /LJLead 2 put"
+*da.LJEnvLead Center/Centered lengthwise: ""
+*de.LJEnvLead Center/Centered lengthwise: ""
+*es.LJEnvLead Center/Centered lengthwise: ""
+*fi.LJEnvLead Center/Centered lengthwise: ""
+*fr.LJEnvLead Center/Centered lengthwise: ""
+*it.LJEnvLead Center/Centered lengthwise: ""
+*ja.LJEnvLead Center/Centered lengthwise: ""
+*ko.LJEnvLead Center/Centered lengthwise: ""
+*nl.LJEnvLead Center/Centered lengthwise: ""
+*nb.LJEnvLead Center/Centered lengthwise: ""
+*pt.LJEnvLead Center/Centered lengthwise: ""
+*sv.LJEnvLead Center/Centered lengthwise: ""
+*zh_CN.LJEnvLead Center/Centered lengthwise: ""
+*zh_TW.LJEnvLead Center/Centered lengthwise: ""
+*CloseUI: *LJEnvLead
+
 *OpenUI *InputSlot/Paper Source: PickOne
 *OrderDependency: 20 AnySetup *InputSlot
 *DefaultInputSlot: Auto
@@ -3463,7 +3553,8 @@ save
 *zh_TW.InputSlot Tray4_1500/4 號紙匣 (可容納 1500 張紙): ""
 
 *InputSlot EnvelopeFeeder/Envelope Feeder: "
-    <</ManualFeed false /MediaPosition 2>> setpagedevice"
+    <</ManualFeed false /MediaPosition 2 /Policies << /PageSize 7 >> >> setpagedevice
+    userdict /LJFrames [ [499 709] ] put"
 *End
 *da.InputSlot EnvelopeFeeder/Konvolutfremfører: ""
 *de.InputSlot EnvelopeFeeder/Umschlagzuführung: ""
